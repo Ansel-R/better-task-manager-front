@@ -1,6 +1,7 @@
 
 import { getCookie } from "../utils";
 import { apiFetch } from "./client";
+import { TaskStatus } from "./task";
 
 export type BoardResponse = {
   success: boolean;
@@ -13,7 +14,9 @@ export type BoardPayload = {
 };
 export type Task = {
   id: number;
-  // Agrega aquí las demás propiedades cuando las tengas
+  title: string;
+  description: string;
+  status: TaskStatus;
 };
 
 export type Line = {

@@ -21,7 +21,6 @@ export const Boardview = () => {
 
         //         <Addcolumn />
         //     </div>
-
         // </div>
 
         <div 
@@ -33,14 +32,14 @@ export const Boardview = () => {
                 <Addcolumn />
             </div>
             
-             <div
+            <div
                 className="w-full min-w-0 overflow-x-auto"
                 style={{
                     paddingLeft: "32px",
                     paddingRight: "32px",
                     paddingBottom: "45px",
-                }}
-            >
+                }}>
+
                 <div className="flex w-max gap-2">
                     {selectedBoard?.line.map((line) => (
                         <Column

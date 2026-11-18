@@ -25,6 +25,7 @@ export type Line = {
   task: Task[];
 };
 
+
 export async function createLineRequest(payload: LinePayload): Promise<LineResponse> {
     const token = getCookie ("auth_token")
   return apiFetch<LineResponse>("/board/line", {
