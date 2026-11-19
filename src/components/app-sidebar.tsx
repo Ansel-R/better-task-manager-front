@@ -1,106 +1,107 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
-
-import Image from 'next/image'
-import Link from "next/link"
-import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
+const navItems = [
+  {
+    title: "Boards",
+    url: "/boards",
+    icon: "/image/boards.svg",
+  },
+  {
+    title: "My Tasks",
+    url: "/mytasks",
+    icon: "/image/mytasks.svg",
+  },
+  {
+    title: "Settings",
+    url: "/settings",
+    icon: "/image/settings.svg",
+  },
+]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-
   const pathname = usePathname()
-
-  console.log(pathname)
-
+  const { state } = useSidebar()
+  const isCollapsed = state === "collapsed"
 
   return (
-    <Sidebar {...props} className="px-2 bg-dark2">
-      <SidebarHeader className="text-white pt-6 pr-2 pb-6 pl-2" >
-        <div className="flex gap-2 items-center">
+    <Sidebar collapsible="icon" {...props} className="border-r border-white/6 bg-dark2">
+      <SidebarHeader className="text-white pt-6 pb-4 px-2">
+        <div className="flex items-center gap-2 overflow-hidden px-1">
           <Image
             src="/image/taskflow.svg"
-            width={36}
-            height={36}
+            width={32}
+            height={32}
             alt="logo"
+            className="shrink-0"
           />
-
-        <div>TaskFlow</div>
+          <span
+            className={cn(
+              "font-semibold tracking-tight transition-opacity duration-200 truncate",
+              isCollapsed ? "hidden" : "block"
+            )}
+          >
+            TaskFlow
+          </span>
         </div>
       </SidebarHeader>
+
       <SidebarContent>
-        {/* We create a SidebarGroup for each parent.
-        {data.navMain.map((item) => (
-          <SidebarGroup key={item.title}>
-            <SidebarGroupLabel>{item.title}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {item.items.map((item) => (
+        <SidebarGroup className="text-white-custom">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => {
+                const isActive = pathname === item.url
+                return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={item.isActive}>
-                      <a href={item.url}>{item.title}</a>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      tooltip={item.title}
+                      className={cn(
+                        "h-10 transition-colors hover:bg-dark3 hover:text-white",
+                        isActive && "text-primary hover:text-primary font-medium bg-dark3/50"
+                      )}
+                    >
+                      <Link href={item.url} className="flex items-center gap-3">
+                        <Image
+                          src={item.icon}
+                          width={18}
+                          height={18}
+                          alt={item.title}
+                          className="shrink-0"
+                        />
+                        <span className="truncate">{item.title}</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))} */}
-
-        <SidebarGroup className="text-white-custom">
-
-          <div className="flex gap-2 items-center p-2">
-
-           <Image
-            src="/image/boards.svg"
-            width={18}
-            height={18}
-            alt="boards"
-          />
-          <Link href="/boards" className={cn (pathname=== "/boards" ? "text-primary" : "", "") }>Boards</Link>
-          
-          </div>
-
-          <div className="flex gap-2 items-center p-2">
-            <Image
-            src="/image/mytasks.svg"
-            width={18}
-            height={18}
-            alt="mytasks"
-          />
-          <Link href="/mytasks" className={pathname === "/mytasks" ? "text-primary" : ""}>My Tasks</Link>
-          </div>
-
-          <div className="flex gap-2 items-center p-2">
-            <Image
-            src="/image/settings.svg"
-            width={18}
-            height={18}
-            alt="settings"
-          />
-          <Link href="/settings" className={pathname === "/settings" ? "text-primary" : ""}>Settings</Link>
-          </div>
-          
+                )
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
         </SidebarGroup>
-
-
-
       </SidebarContent>
+
       <SidebarRail />
     </Sidebar>
   )
 }
+

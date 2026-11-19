@@ -1,6 +1,6 @@
 "use client"
 
-import { SidebarTrigger } from "../ui/sidebar"
+import { useSidebar } from "../ui/sidebar"
 import Image from 'next/image'
 
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ArrowUpDown, ChevronDown, ChevronUp, Funnel, Plus } from "lucide-react"
+import { ArrowUpDown, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Funnel, Plus } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Board, getBoardRequest } from "@/lib/api/board"
 import { Newboard } from "../ui/new-board"
@@ -24,6 +24,8 @@ export const Header = () => {
     const [error, setError] = useState<string | null>(null);
 
     const { selectedBoard, updateSelectedBoard, boards} = useBoard();
+    const { toggleSidebar, state } = useSidebar();
+    const isCollapsed = state === "collapsed";
 
     
  
@@ -37,18 +39,22 @@ export const Header = () => {
 
 
 
-    return <div className="flex w-full items-center justify-between py-5 px-8 border border-white/6">
-        {/* <SidebarTrigger /> */}
-            {/* <p className="min-w-45 min-h-10 flex bg-dark3 text-white py-2 pl-4 pr-11 border-[1.25px] border-white/6 rounded-[10px]">
-            Main Board
-            <Image
-            className=""
-            src="/image/vector.svg"
-            width={8}
-            height={4}
-            alt="icon"
-            />
-            </p> */}
+    return <div className="flex w-full items-center justify-between py-5 px-8 border-b border-white/6">
+        <div className="flex items-center gap-4">
+            <Button
+                variant="outline"
+                size="icon"
+                onClick={toggleSidebar}
+                className="bg-dark3 border-[1.25px] border-white/10 rounded-[10px] hover:bg-dark3/80 hover:text-white"
+                title={isCollapsed ? "Expandir sidebar" : "Colapsar sidebar"}
+            >
+                {isCollapsed ? (
+                    <ChevronRight className="size-4 text-white" />
+                ) : (
+                    <ChevronLeft className="size-4 text-white" />
+                )}
+                <span className="sr-only">Toggle Sidebar</span>
+            </Button>
             <div>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -71,30 +77,10 @@ export const Header = () => {
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
-                
+        </div>
 
-            <div className="">
-            {/* <Button className="flex min-w-10 min-h-10 px-4 py-2.5 bg-primary text-dark1 font-semibold border-[1.25px] border-white/6 rounded-[10px]">
-                <Plus className="min-w-4 min-h-4 text-dark1"/>
-            Add Board
-            </Button> */}
-
+        <div className="">
             <Newboard/>
-            
-            {/* <Button className="mx-3 min-w-10 min-h-10 p-2 bg-dark3 text-white-custom !border-[1.25px] !border-white/6 rounded-[10px]">
-            <Funnel/>
-            </Button>
-
-            <Button className="mr-3 min-w-10 min-h-10 p-2 bg-dark3 text-white-custom !border-[1.25px] !border-white/6 rounded-[10px]">
-            <ArrowUpDown />
-            </Button>
-            
-            <Button className="mr-8 bg-primary p-2 min-w-10 min-h-10 text-dark1 rounded-[10px]" variant="outline">
-                <p className="font-semibold">JA</p>
-            </Button> */}
-            
-
-            </div>
-        
+        </div>
     </div>
 }
