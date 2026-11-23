@@ -164,7 +164,7 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
                         onValueChange={field.onChange}
     
                       >
-                        <SelectTrigger className="text-white-custom w-full">
+                        <SelectTrigger className="text-white-custom w-full h-12 rounded-xl border border-white/10 px-4 bg-transparent">
                           <SelectValue placeholder="Select status..." />
                         </SelectTrigger>
 

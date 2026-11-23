@@ -34,3 +34,35 @@ export async function createLineRequest(payload: LinePayload): Promise<LineRespo
     token: token,
   });
 }
+
+export async function deleteLineRequest(id: number): Promise<LineResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<LineResponse>(`/board/line/${id}`, {
+    method: "DELETE",
+    token: token,
+  });
+}
+
+export async function moveLineRequest(id: number, newPosition: number): Promise<LineResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<LineResponse>(`/board/line/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ newPosition }),
+    token: token,
+  });
+}
+
+export type UpdateLinePayload = {
+  name: string;
+  position: number;
+};
+
+export async function updateLineRequest(id: number, payload: UpdateLinePayload): Promise<LineResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<LineResponse>(`/board/line/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    token: token,
+  });
+}
+

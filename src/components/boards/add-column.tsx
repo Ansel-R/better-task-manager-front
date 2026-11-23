@@ -23,7 +23,7 @@ const formSchema = z.object({
   title: z
     .string()
     .min(2, "Title must be at least 2 characters.")
-    .max(100, "Title must be at most 100 characters."),
+    .max(20, "Title must be at most 20 characters."),
 })
 
 
@@ -116,6 +116,7 @@ export const Addcolumn = () => {
                 <Input
                   id="title"
                   placeholder="Enter column title..."
+                  maxLength={20}
                   className="pl-4 text-white-custom"
                   {...form.register("title")}
                 />
