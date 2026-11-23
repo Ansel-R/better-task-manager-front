@@ -2,7 +2,8 @@
 
 import { Board, getBoardIdRequest, getBoardRequest } from '../lib/api/board';
 import { Newboard } from '../components/ui/new-board';
-
+import { User, getUserByIdRequest, parseJwt } from '../lib/api/user';
+import { getCookie } from '../lib/utils';
 
 import {
   createContext,
@@ -12,13 +13,14 @@ import {
   type ReactNode,
 } from "react";
 
-
 type BoardContextType = {
   selectedBoard: Board | null;
   updateSelectedBoard: (selectedBoard: Board) => void;
   reloadSelectedBoard: () => void;
   boards: Board[];
   fetchBoards: () => void;
+  currentUser: User | null;
+  fetchCurrentUser: () => Promise<void>;
 };
 
 const BoardContext = createContext<BoardContextType | undefined>(undefined);
@@ -30,11 +32,29 @@ type BoardProviderProps = {
 export function BoardProvider({ children }: BoardProviderProps) {
   const [selectedBoard, setSelectedBoard] = useState<Board | null>(null);
   const [boards, setBoards] = useState<Board[]>([]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-   
-  
+  async function fetchCurrentUser() {
+    const token = getCookie("auth_token");
+    if (!token) return;
+    const payload = parseJwt(token);
+    if (payload?.sub) {
+      const user = await getUserByIdRequest(payload.sub);
+      if (user) {
+        setCurrentUser(user);
+      } else if (payload.email) {
+        setCurrentUser({
+          id: payload.sub,
+          name: payload.email.split("@")[0],
+          email: payload.email,
+        });
+      }
+    }
+  }
+
   useEffect(() => {
-    fetchBoards()
+    fetchBoards();
+    fetchCurrentUser();
   }, []);
 
   async function fetchBoards(){
@@ -65,6 +85,8 @@ export function BoardProvider({ children }: BoardProviderProps) {
         reloadSelectedBoard,
         boards,
         fetchBoards,
+        currentUser,
+        fetchCurrentUser,
       }}
     >
       {children}
