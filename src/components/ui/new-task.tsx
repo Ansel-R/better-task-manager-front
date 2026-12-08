@@ -41,8 +41,8 @@ const formSchema = z.object({
 
   description: z
     .string()
-    .min(2, "Title must be at least 2 characters.")
-    .max(100, "Title must be at most 100 characters."),
+    .min(2, "Description must be at least 2 characters.")
+    .max(100, "Description must be at most 100 characters."),
   
   status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED"]),
 })
@@ -55,15 +55,19 @@ export const Newtask = ({lineId}: {lineId:number}) => {
 const [openDialog, setOpenDialog] = useState<boolean>(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
-  resolver: zodResolver(formSchema),
-  defaultValues: {
-    title: "",
-    description: "",
-    status: "PENDING",
-  },
-})
+    resolver: zodResolver(formSchema),
+    mode: "onChange",
+    defaultValues: {
+      title: "",
+      description: "",
+      status: "PENDING",
+    },
+  });
 
   const { selectedBoard, reloadSelectedBoard, fetchBoards } = useBoard();
+  
+  const titleValue = form.watch("title");
+  const descriptionValue = form.watch("description");
   
 
   async function onSubmit(data: z.infer<typeof formSchema>) { 
@@ -77,13 +81,12 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
     })
 
     fetchBoards();
-    
-    reloadSelectedBoard()
-
-    setOpenDialog(false) 
-
-    } catch (error) {
-      toast.error("Error creating task")
+    reloadSelectedBoard();
+    form.reset();
+    setOpenDialog(false);
+    toast.success("Task has been created");
+    } catch (error: any) {
+      toast.error(error.message || "Error creating task");
     }
   }
 
@@ -96,11 +99,16 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
 
 
 
-  return  <div>
-    <Dialog>
+  return <div>
+    <Dialog open={openDialog} onOpenChange={(open) => {
+      setOpenDialog(open);
+      if (!open) {
+        form.reset();
+      }
+    }}>
         
         <DialogTrigger asChild>
-          <Button className='bg-dark3 min-w-69 min-h-10 text-white-custom rounded-xl border-[1.25px] border-white/6 flex items-center justify-center' 
+          <Button className='bg-dark3 w-full h-10 text-white-custom rounded-xl border-[1.25px] border-white/6 flex items-center justify-center' 
           variant="outline">+ Add Task</Button>
         </DialogTrigger>
 
@@ -127,7 +135,11 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
                 {...form.register("title")}
                 />
 
-                <FieldError className="text-red" errors={[form.formState.errors.title]} />
+                {form.formState.errors.title?.message && (titleValue?.trim()?.length ?? 0) > 0 && (
+                  <p className="text-red text-xs mt-1">
+                    {form.formState.errors.title.message}
+                  </p>
+                )}
 
               </Field> 
 
@@ -139,8 +151,11 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
                 {...form.register("description")}
                 />
                 
-                {/* <Textarea className="pl-4 text-white-custom resize-none h-12 rounded-xl w-full min-w-0 border border-white/10 bg-transparent text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-primary/44 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40" placeholder="Add a drescription..."/> */}
-                <FieldError className="text-red" errors={[form.formState.errors.title]} />
+                {form.formState.errors.description?.message && (descriptionValue?.trim()?.length ?? 0) > 0 && (
+                  <p className="text-red text-xs mt-1">
+                    {form.formState.errors.description.message}
+                  </p>
+                )}
                 
               </Field>
 
@@ -170,7 +185,7 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
 
                         <SelectContent className="bg-dark2 text-white-custom">
                           <SelectItem value="PENDING">
-                            Pending
+                            Not Started
                           </SelectItem>
 
                           <SelectItem value="IN_PROGRESS">
@@ -185,7 +200,11 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
                     )}
                   />
 
-                <FieldError className="text-red" errors={[form.formState.errors.title]} />
+                {form.formState.errors.status?.message && (
+                  <p className="text-red text-xs mt-1">
+                    {form.formState.errors.status.message}
+                  </p>
+                )}
               </Field>
 
             </FieldGroup>
@@ -196,7 +215,10 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
                 <Button 
                 variant="outline" 
                 className="flex-1 min-h-12 bg-dark3 text-white-custom text-base font-semibold border border-white/10"
-                  onClick={()=>{setOpenDialog(false)}}
+                  onClick={() => {
+                    form.reset();
+                    setOpenDialog(false);
+                  }}
                 >Cancel</Button>
 
               </DialogClose>
@@ -204,9 +226,6 @@ const [openDialog, setOpenDialog] = useState<boolean>(false);
               <Button 
               type="submit" 
               className="flex-1 min-h-12 bg-dark3 text-white-custom text-base font-semibold border border-white/10"
-              onClick={() =>
-                toast.success("Task has been created")
-              }
               >
               Create Task
               </Button>

@@ -17,6 +17,8 @@ export type Task = {
   title: string;
   description: string;
   status: TaskStatus;
+  position?: number;
+  createdAt?: string;
 };
 
 export type Line = {

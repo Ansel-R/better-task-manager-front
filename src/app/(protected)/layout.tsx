@@ -11,24 +11,21 @@ export default async function ProtectedLayout({ children }: { children: React.Re
 
   if (!token) redirect("/login");
 
-  return <div>
+  return (
+    <div className="h-screen w-screen overflow-hidden">
+      <BoardProvider>
+        <SidebarProvider className="h-full w-full">
+          <AppSidebar />
 
-    
-  <BoardProvider>
+          <div className="w-full min-w-0 h-full bg-dark1 flex flex-col overflow-hidden">
+            <Header />
 
-  <SidebarProvider>
-     <AppSidebar />
-
-      <div className="w-full min-w-0 bg-dark1">
-        <Header />
-
-        <div className="min-w-0 flex px-8">{children}</div>
+            <div className="w-full min-w-0 flex-1 overflow-hidden px-8">
+              {children}
+            </div>
+          </div>
+        </SidebarProvider>
+      </BoardProvider>
     </div>
-
-  </SidebarProvider>
-
-  </BoardProvider>
-  
-  
-  </div>
+  );
 }

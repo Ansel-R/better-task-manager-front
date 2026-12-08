@@ -54,19 +54,23 @@ export const Addcolumn = () => {
     })
 
     fetchBoards();
-    
-    reloadSelectedBoard()
-
-    setOpenDialog(false) 
-
-    } catch (error) {
-      toast.error("Error creating column")
+    reloadSelectedBoard();
+    form.reset();
+    setOpenDialog(false);
+    toast.success("Column created");
+    } catch (error: any) {
+      toast.error(error.message || "Error creating column");
     }
   }
 
 
   return (
-    <Dialog open={openDialog} onOpenChange={()=>{setOpenDialog(!openDialog)}}>
+    <Dialog open={openDialog} onOpenChange={(open) => {
+      setOpenDialog(open);
+      if (!open) {
+        form.reset();
+      }
+    }}>
         <DialogTrigger asChild>
 
           {/* <Button className="flex flex-col items-center justify-center hover:opacity-70 transition-opacity px-25 py-35 min-w-80 min-h-100 bg-transparent rounded-[20px] border-[1.25px] border-white/6">

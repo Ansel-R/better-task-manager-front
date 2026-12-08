@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { Newtask } from '../ui/new-task';
 import { Line } from '@/lib/api/board';
+import { TaskCard } from './task-card';
+import type { DropTargetInfo } from './board-view';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -43,12 +45,24 @@ export const Column = ({
     onDragStart,
     onDragOver,
     onDrop,
+    isDraggingTask,
+    dropTarget,
+    onTaskDragStart,
+    onTaskDragOver,
+    onTaskDrop,
+    onTaskDragEnd,
 }: {
     column: Line;
     index?: number;
     onDragStart?: (e: React.DragEvent, index: number) => void;
     onDragOver?: (e: React.DragEvent, index: number) => void;
     onDrop?: (e: React.DragEvent, index: number) => void;
+    isDraggingTask?: boolean;
+    dropTarget?: DropTargetInfo | null;
+    onTaskDragStart?: (e: React.DragEvent, taskId: number, columnId: number, index: number) => void;
+    onTaskDragOver?: (e: React.DragEvent, columnId: number, targetIndex: number) => void;
+    onTaskDrop?: (e: React.DragEvent, columnId: number, targetIndex: number) => void;
+    onTaskDragEnd?: () => void;
 }) => {
     const { reloadSelectedBoard, fetchBoards } = useBoard();
     const [openEditDialog, setOpenEditDialog] = useState<boolean>(false);
@@ -96,9 +110,9 @@ export const Column = ({
         <div
             onDragOver={(e) => onDragOver?.(e, index ?? 0)}
             onDrop={(e) => onDrop?.(e, index ?? 0)}
-            className="flex flex-col justify-between h-full bg-dark2 rounded-[20px] border-[1.25px] border-white/6 w-80 min-w-80 max-w-80 shrink-0 min-h-100 p-5 transition-shadow"
+            className="flex flex-col justify-between min-h-100 bg-dark2 rounded-[20px] border-[1.25px] border-white/6 w-70 min-w-70 max-w-70 shrink-0 p-4 transition-shadow"
         >
-            <div className="flex items-center justify-between pb-4 gap-2">
+            <div className="flex items-center justify-between pb-4 gap-2 shrink-0">
                 <div
                     draggable
                     onDragStart={(e) => onDragStart?.(e, index ?? 0)}
@@ -145,14 +159,14 @@ export const Column = ({
                     >
                         <DropdownMenuItem
                             onClick={handleOpenEdit}
-                            className="cursor-pointer text-white-custom hover:text-white hover:bg-white/10 rounded-[6px] px-2.5 py-1.5 text-sm font-medium flex items-center gap-2"
+                            className="cursor-pointer text-white-custom hover:text-white hover:bg-white/10 rounded-md px-2.5 py-1.5 text-sm font-medium flex items-center gap-2"
                         >
                             <Pencil className="size-4" />
                             <span>Edit Column</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                             onClick={() => setOpenDeleteDialog(true)}
-                            className="cursor-pointer text-red hover:text-red hover:bg-red/10 rounded-[6px] px-2.5 py-1.5 text-sm font-medium flex items-center gap-2"
+                            className="cursor-pointer text-red hover:text-red hover:bg-red/10 rounded-md px-2.5 py-1.5 text-sm font-medium flex items-center gap-2"
                         >
                             <Trash2 className="size-4 text-red" />
                             <span>Delete Column</span>
@@ -247,35 +261,67 @@ export const Column = ({
                 </Dialog>
             </div>
 
-            <div className="flex flex-col gap-3">
-                {column.task?.length > 0 ? (
-                    column.task.map((task) => (
-                        <div
-                            key={task.id}
-                            className="flex flex-col p-3 text-white-custom border-[1.25px] border-white/5 rounded-[10px]"
-                        >
-                            <div className="flex self-center pb-4">
-                                {task.title}
-                            </div>
+            <div
+                className="flex flex-col gap-3 flex-1"
+                onDragOver={(e) => {
+                    if (isDraggingTask) {
+                        const taskCount = column.task?.length ?? 0;
+                        onTaskDragOver?.(e, column.id, taskCount);
+                    }
+                }}
+                onDrop={(e) => {
+                    if (isDraggingTask) {
+                        const taskCount = column.task?.length ?? 0;
+                        onTaskDrop?.(e, column.id, taskCount);
+                    }
+                }}
+            >
+                {(() => {
+                    const sortedTasks = [...(column.task ?? [])].sort(
+                        (a, b) => (a.position ?? 0) - (b.position ?? 0)
+                    );
+                    const showIndicatorAt = (idx: number) =>
+                        isDraggingTask &&
+                        dropTarget?.columnId === column.id &&
+                        dropTarget?.index === idx;
 
-                            <p className="text-sm text-white/70">
-                                {task.description}
-                            </p>
-
-                            <div className="flex self-end pt-4 text-sm">
-                                {task.status === "IN_PROGRESS"
-                                    ? "In Progress"
-                                    : task.status === "COMPLETED"
-                                    ? "Completed"
-                                    : "Pending"}
+                    if (sortedTasks.length === 0) {
+                        return (
+                            <div className="w-full flex flex-col items-center justify-center min-h-48">
+                                {showIndicatorAt(0) && (
+                                    <div className="h-[2px] w-full bg-primary rounded-full shadow-[0_0_8px_var(--primary)] mb-3" />
+                                )}
+                                <p className="text-white-custom text-sm">
+                                    No Task Yet
+                                </p>
                             </div>
-                        </div>
-                    ))
-                ) : (
-                    <p className="min-w-64 min-h-20 text-white-custom flex items-center justify-center">
-                        No Task Yet
-                    </p>
-                )}
+                        );
+                    }
+
+                    return (
+                        <>
+                            {sortedTasks.map((task, taskIdx) => (
+                                <div key={task.id} className="flex flex-col gap-3">
+                                    {showIndicatorAt(taskIdx) && (
+                                        <div className="h-[2px] w-full bg-primary rounded-full shadow-[0_0_8px_var(--primary)]" />
+                                    )}
+                                    <TaskCard
+                                        task={task}
+                                        columnId={column.id}
+                                        index={taskIdx}
+                                        onTaskDragStart={onTaskDragStart}
+                                        onTaskDragOver={onTaskDragOver}
+                                        onTaskDrop={onTaskDrop}
+                                        onTaskDragEnd={onTaskDragEnd}
+                                    />
+                                </div>
+                            ))}
+                            {showIndicatorAt(sortedTasks.length) && (
+                                <div className="h-[2px] w-full bg-primary rounded-full shadow-[0_0_8px_var(--primary)]" />
+                            )}
+                        </>
+                    );
+                })()}
             </div>
 
             <div className="pt-4">

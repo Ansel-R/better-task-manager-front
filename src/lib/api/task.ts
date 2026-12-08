@@ -40,10 +40,46 @@ export type Task = {
 
 
 export async function createTaskRequest(payload: TaskPayload): Promise<TaskResponse> {
-    const token = getCookie ("auth_token")
+  const token = getCookie("auth_token");
   return apiFetch<TaskResponse>("/board/task", {
     method: "POST",
     body: JSON.stringify(payload),
+    token: token,
+  });
+}
+
+export type UpdateTaskPayload = {
+  title: string;
+  description: string;
+  status: TaskStatus;
+};
+
+export async function updateTaskRequest(id: number, payload: UpdateTaskPayload): Promise<TaskResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<TaskResponse>(`/task/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    token: token,
+  });
+}
+
+export async function deleteTaskRequest(id: number): Promise<TaskResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<TaskResponse>(`/task/${id}`, {
+    method: "DELETE",
+    token: token,
+  });
+}
+
+export async function moveTaskRequest(
+  id: number,
+  newPosition: number,
+  newColumnId?: number
+): Promise<TaskResponse> {
+  const token = getCookie("auth_token");
+  return apiFetch<TaskResponse>(`/task/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ newPosition, newColumnId }),
     token: token,
   });
 }
